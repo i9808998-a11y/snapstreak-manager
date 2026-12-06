@@ -94,7 +94,19 @@ def db():
 def init_db():
     with db() as conn:
         with conn.cursor() as cur:
-            cur.execute(SCHEMA, (DEFAULT_DAILY_TIME, TIMEZONE))
+            for statement in SCHEMA.split(";"):
+                statement = statement.strip()
+                if not statement:
+                    continue
+
+                if statement.startswith("INSERT INTO settings"):
+                    cur.execute(
+                        statement,
+                        (DEFAULT_DAILY_TIME, TIMEZONE)
+                    )
+                else:
+                    cur.execute(statement)
+
         conn.commit()
 
 def log_event(event: str, details: str = ""):
